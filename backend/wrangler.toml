@@ -1,0 +1,51 @@
+# LEO backend: one Cloudflare Worker serves the API, the website (../web/public)
+# and the AI connector for Claude and ChatGPT. Everything here fits Cloudflare's free plan.
+name = "leo"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "../web/public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/__scheduled", "/api/*", "/mcp", "/mcp/*", "/ai/*", "/openapi.json", "/health"]
+
+# Every minute: deliver scheduled notes. Cron triggers are included in the free plan.
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "leo-db"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+migrations_dir = "migrations"
+
+# Instant updates while LEO is open: one tiny Durable Object "room" per person.
+# SQLite-backed Durable Objects are included in Cloudflare's free plan.
+[[durable_objects.bindings]]
+name = "LIVE"
+class_name = "LiveRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LiveRoom"]
+
+# Photos live in Workers KV (free, no payment method needed).
+[[kv_namespaces]]
+binding = "PHOTOS"
+id = "REPLACE_WITH_ID_FROM_wrangler_kv_namespace_create"
+
+[vars]
+APP_NAME = "LEO"
+# Private mode: only this many accounts can ever exist. 2 = you and your partner.
+MAX_USERS = "2"
+# Bundle ID of the iPhone app (only matters for the optional paid push setup).
+APNS_BUNDLE_ID = "com.leo.app"
+APNS_ENV = "development"
+
+# Secrets (set with `npx wrangler secret put NAME`, never commit them):
+#   SETUP_CODE       - required to create an account. Pick any phrase and share it only with your partner.
+# Optional, only with the paid Apple Developer Program:
+#   APNS_KEY_ID, APNS_TEAM_ID, APNS_PRIVATE_KEY
+#
+# For local testing, put SETUP_CODE=something in backend/.dev.vars (that file is git-ignored).

@@ -1,0 +1,68 @@
+# XcodeGen spec. On a Mac:  brew install xcodegen && cd ios && xcodegen
+# That writes LEO.xcodeproj, which you open in Xcode.
+#
+# Signing with a free Apple ID works: no Push Notifications entitlement is included,
+# because free "Personal Team" accounts can't use push. The widget refreshes on iOS's
+# own schedule and whenever the app is opened. If you ever join the paid Apple Developer
+# Program, add `aps-environment: development` under both entitlements below to turn on
+# instant widget pushes (see docs/ARCHITECTURE.md).
+name: LEO
+options:
+  bundleIdPrefix: com.leo
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""   # pick your team in Xcode > Signing (a free Apple ID "Personal Team" works)
+targets:
+  LEO:
+    type: application
+    platform: iOS
+    sources:
+      - LEO
+      - path: ../web/public/dusk.jpg
+        buildPhase: resources
+      - Shared
+    info:
+      path: LEO/Info.plist
+      properties:
+        CFBundleDisplayName: LEO
+        UILaunchScreen: {}
+        NSPhotoLibraryUsageDescription: LEO lets you pick a photo to send to your partner's widget.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    entitlements:
+      path: LEO/LEO.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.leo.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.leo.app
+    scheme: {}
+    dependencies:
+      - target: LEOWidgetExtension
+  LEOWidgetExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - LEOWidget
+      - Shared
+    info:
+      path: LEOWidget/Info.plist
+      properties:
+        CFBundleDisplayName: LEO
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    entitlements:
+      path: LEOWidget/LEOWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.leo.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.leo.app.widget

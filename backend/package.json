@@ -1,0 +1,27 @@
+{
+  "name": "leo-backend",
+  "private": true,
+  "version": "0.4.0",
+  "description": "LEO API, website host and AI connector (Cloudflare Worker)",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply leo-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply leo-db --remote",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke-test.mjs",
+    "push-test": "node scripts/push-test.mjs",
+    "live-test": "node scripts/live-test.mjs",
+    "widget-test": "node scripts/widget-test.mjs",
+    "ci:deploy-config": "node scripts/ci-deploy-config.mjs"
+  },
+  "dependencies": {
+    "hono": "^4.13.24"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.173.1"
+  }
+}

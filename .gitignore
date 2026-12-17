@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.p8
+.DS_Store
+ios/LEO.xcodeproj/
+ios/build/
+xcuserdata/
+*.xcuserstate
+.leo-setup.json

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>LEO · Love Each Other</title>
+  <link rel="preload" as="font" href="/fonts/fraunces.woff2" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="/dusk.jpg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="LEO" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#fcf9f6" id="themeColor" />
+  <link rel="icon" href="/icon-512.png" />
+  <script>
+    const appearance = localStorage.getItem("leo.appearance");
+    if (appearance === "dark" || (appearance !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.dataset.color = "dark";
+    }
+  </script>
+</head>
+<body>
+  <p class="banner hidden" id="safariBanner">You’re in Safari. Sign in here or open LEO from your Home Screen.</p>
+  <div id="loading" class="loading" role="status"><svg class="icon i-brand" aria-hidden="true"><use href="/icons.svg#brand"/></svg> Opening LEO…</div>
+  <div id="retry" class="loading hidden"><p>Couldn’t reach LEO.</p><button class="btn" id="retryBtn"><svg class="icon i-refresh" aria-hidden="true"><use href="/icons.svg#refresh"/></svg> Try again</button></div>
+  <main id="app">
+    <section id="welcome" class="hidden">
+      <div class="cover">
+        <div class="logo"><svg class="icon i-brand" aria-hidden="true"><use href="/icons.svg#brand"/></svg> LEO</div>
+        <div class="cover-title">Love<br />Each Other</div>
+      </div>
+      <div class="entry">
+        <div id="auth" class="hidden">
+          <h1 id="authTitle">Welcome back</h1>
+          <p class="muted" id="authIntro">Sign in to your space for two.</p>
+          <form id="authForm" class="stack">
+            <label class="field">First name
+              <span class="with-icon"><svg class="icon i-user" aria-hidden="true"><use href="/icons.svg#user"/></svg><input id="name" placeholder="Your name" maxlength="40" required autocomplete="username" autocapitalize="words" /></span>
+            </label>
+            <div class="field">
+              <div class="between"><label for="passcode">Passcode</label><button type="button" class="link" id="forgot">Forgot passcode?</button></div>
+              <div class="with-icon"><svg class="icon i-lock" aria-hidden="true"><use href="/icons.svg#lock"/></svg><input id="passcode" type="password" placeholder="Your passcode" required autocomplete="current-password" />
+                <button class="icon-btn" type="button" id="reveal" aria-label="Show passcode" aria-pressed="false"><svg class="icon i-eye" aria-hidden="true"><use href="/icons.svg#eye"/></svg></button>
+              </div>
+            </div>
+            <label id="setupHint" class="field hidden">Setup code<input id="setupCode" placeholder="Shared setup code" type="password" autocomplete="off" /></label>
+            <button class="btn" type="submit" id="loginBtn">Sign in <svg class="icon i-arrow" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+            <button class="btn hidden" type="submit" id="signupBtn">Create my account <svg class="icon i-arrow" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+          </form>
+          <form id="resetForm" class="stack hidden">
+            <label class="field">First name<input id="resetName" maxlength="40" required autocomplete="username" /></label>
+            <label class="field">Setup code<input id="resetCode" type="password" autocomplete="off" required /></label>
+            <label class="field">New passcode<input id="resetPass" type="password" placeholder="At least 6 characters" minlength="6" required autocomplete="new-password" /></label>
+            <button class="btn" type="submit" id="resetBtn">Set new passcode <svg class="icon i-arrow" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+          </form>
+          <p class="form-error" role="alert" id="authError"></p>
+          <button type="button" class="link hidden" id="backToLogin">Back to sign in</button>
+          <p class="hidden meta" id="createPrompt">First time here? <button class="link" id="createAccount">Create an account</button></p>
+        </div>
+        <div id="pair" class="hidden">
+          <h1>Hi, <span class="me-name"></span> <svg class="icon i-love" aria-hidden="true"><use href="/icons.svg#love"/></svg></h1>
+          <p class="muted">Your space is ready. When your partner creates an account with the same setup code, you’ll be paired automatically.</p>
+          <button class="btn" id="checkBtn"><svg class="icon i-refresh" aria-hidden="true"><use href="/icons.svg#refresh"/></svg> Check again</button>
+          <button class="link" id="pairSignOut">Sign out</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="main" class="hidden">
+      <header class="site">
+        <div class="wrap mast">
+          <button type="button" class="logo" aria-label="LEO home" data-go="home"><svg class="icon i-brand" aria-hidden="true"><use href="/icons.svg#brand"/></svg> LEO</button>
+          <nav class="tabs" id="tabs" aria-label="Main">
+            <button data-go="home" class="on" aria-current="page"><svg class="icon i-home" aria-hidden="true"><use href="/icons.svg#home"/></svg> Home</button>
+            <button data-go="draw"><svg class="icon i-pen" aria-hidden="true"><use href="/icons.svg#pen"/></svg> Draw</button>
+            <button data-go="lists"><svg class="icon i-list" aria-hidden="true"><use href="/icons.svg#list"/></svg> Lists</button>
+            <button data-go="dates"><svg class="icon i-calendar" aria-hidden="true"><use href="/icons.svg#calendar"/></svg> Dates</button>
+            <button data-go="settings"><svg class="icon i-settings" aria-hidden="true"><use href="/icons.svg#settings"/></svg> Settings</button>
+          </nav>
+          <div class="personal">
+            <button id="appearanceBtn" class="icon-btn" aria-label="Switch to dark mode"><svg class="icon i-moon" aria-hidden="true"><use href="/icons.svg#moon"/></svg></button>
+            <button class="couple" id="partnerChip" data-go="settings" aria-label="Profile and settings"></button>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap pages">
+        <section class="tab" id="tab-home">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow" id="today"></p>
+              <h1><span id="greeting"></span> <svg class="icon i-love" aria-hidden="true"><use href="/icons.svg#love"/></svg></h1>
+            </div>
+            <div id="milestones"></div>
+          </div>
+          <div class="home-grid">
+            <div class="desk">
+              <article class="preview" id="preview" aria-label="On your widget">
+                <div class="pv-head">
+                  <div class="byline"><svg class="icon i-mail" aria-hidden="true"><use href="/icons.svg#mail"/></svg> <span id="pvWho"></span><span id="pvWhen"></span></div>
+                  <button class="heart hidden" id="pvHeart" aria-label="Heart this" aria-pressed="false"><svg class="icon i-heart" aria-hidden="true"><use href="/icons.svg#heart"/></svg></button>
+                </div>
+                <p class="pv-note" id="pvNote">Loading your note…</p>
+                <button id="pvDoodle" class="hidden" aria-label="View full drawing"><img id="pvImage" alt="Your partner’s drawing" /></button>
+                <div class="pv-pills" id="pvPills"></div>
+                <button id="myWidgetLine" data-go="settings"><svg class="icon i-phone" aria-hidden="true"><use href="/icons.svg#phone"/></svg> Widget settings</button>
+              </article>
+
+              <div class="quick" aria-label="Send something">
+                <button id="tapBtn"><span class="tint pink"><svg class="icon i-tap" aria-hidden="true"><use href="/icons.svg#tap"/></svg></span>Thinking of you</button>
+                <button id="photoBtn"><span class="tint sky"><svg class="icon i-photo" aria-hidden="true"><use href="/icons.svg#photo"/></svg></span>Photo</button>
+                <input type="file" id="photoInput" accept="image/*" hidden />
+                <button id="moodToggle" aria-expanded="false" aria-controls="moods"><span id="moodIcon" class="tint gold"><svg class="icon i-smile" aria-hidden="true"><use href="/icons.svg#smile"/></svg></span>Mood</button>
+                <button data-go="draw"><span class="tint lilac"><svg class="icon i-draw" aria-hidden="true"><use href="/icons.svg#draw"/></svg></span>Doodle</button>
+              </div>
+              <div class="moods card hidden" id="moods"></div>
+
+              <div class="card compose">
+                <div class="stationery">
+                  <label for="noteText">To <span class="partner-name"></span></label>
+                  <svg class="icon i-postmark" aria-hidden="true"><use href="/icons.svg#postmark"/></svg>
+                </div>
+                <textarea id="noteText" aria-label="Write a note" maxlength="280" rows="2" placeholder="Write a little note…"></textarea>
+                <div class="phrases hidden" id="phrases"></div>
+                <label class="field hidden" id="scheduleField">Send this note at
+                  <input id="laterAt" type="datetime-local" />
+                </label>
+                <div class="tools">
+                  <button class="opt" id="phraseChip" aria-expanded="false" aria-controls="phrases" title="Quick phrases" aria-label="Quick phrases"><svg class="icon i-spark" aria-hidden="true"><use href="/icons.svg#spark"/></svg><span>Phrases</span></button>
+                  <button class="opt" id="laterChip" aria-pressed="false" aria-controls="scheduleField" aria-label="Schedule note" title="Schedule note"><svg class="icon i-clock" aria-hidden="true"><use href="/icons.svg#clock"/></svg><span>Later</span></button>
+                  <button class="opt" id="notifyChip" aria-pressed="true" title="Notify your partner"><svg class="icon i-bell" aria-hidden="true"><use href="/icons.svg#bell"/></svg><span>Notify</span></button>
+                  <button class="btn send" id="noteBtn" disabled>Send <svg class="icon i-send" aria-hidden="true"><use href="/icons.svg#send"/></svg></button>
+                </div>
+                <span class="count meta" id="noteCount"></span>
+              </div>
+            </div>
+            <section class="card journal">
+              <div class="between">
+                <h2>Recent activity</h2>
+                <label class="feed-filter"><span id="filterName">All</span><svg class="icon i-down" aria-hidden="true"><use href="/icons.svg#down"/></svg>
+                  <select id="feedFilter" aria-label="Filter activity">
+                    <option value="all">All</option><option value="note">Notes</option><option value="photo">Photos</option>
+                    <option value="drawing">Doodles</option><option value="mood">Moods</option><option value="tap">Taps</option><option value="scheduled">Scheduled</option>
+                  </select>
+                </label>
+              </div>
+              <ul id="feed" class="feed"></ul>
+              <button id="feedMore" class="link hidden" aria-expanded="false" aria-controls="feed">View all activity <svg class="icon i-arrow" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab hidden" id="tab-draw">
+          <div class="page-head"><h1>Draw for <span class="partner-name"></span> <svg class="icon i-love" aria-hidden="true"><use href="/icons.svg#love"/></svg></h1></div>
+          <div class="split drawing">
+            <canvas id="pad" width="720" height="720" aria-label="Drawing canvas"></canvas>
+            <div class="card">
+              <div class="between"><h2>Brush</h2>
+                <div class="actions"><button class="link" id="undoBtn"><svg class="icon i-undo" aria-hidden="true"><use href="/icons.svg#undo"/></svg> Undo</button><button class="link" id="clearBtn">Clear</button></div>
+              </div>
+              <div id="inks" role="group" aria-label="Ink color"></div>
+              <div class="segments" role="group" aria-label="Brush size">
+                <button data-size="6">Thin</button>
+                <button data-size="14" >Medium</button>
+                <button data-size="30">Thick</button>
+              </div>
+              <label class="field">Caption<input id="drawCaption" maxlength="140" placeholder="Add a few words (optional)" /></label>
+              <div class="between"><button id="drawNotify" class="opt" aria-pressed="true"><svg class="icon i-bell" aria-hidden="true"><use href="/icons.svg#bell"/></svg> Notify</button>
+                <button class="btn" id="drawSend">Send doodle <svg class="icon i-send" aria-hidden="true"><use href="/icons.svg#send"/></svg></button>
+              </div>
+              <p class="meta">Your doodle fills their widget until the next note.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab hidden" id="tab-lists">
+          <div class="page-head"><h1>Shared lists</h1><button class="btn small" id="newList"><svg class="icon i-plus" aria-hidden="true"><use href="/icons.svg#plus"/></svg> New list</button></div>
+          <div class="split lists">
+            <div class="chips" id="listChips"></div>
+            <div class="card">
+              <div class="between"><h2 id="listName"></h2><span class="meta" id="listCount"></span></div>
+              <form class="row" id="itemForm"><input required id="itemText" maxlength="140" aria-label="New item" placeholder="Add an item…" /><button class="btn square" id="itemBtn" aria-label="Add item"><svg class="icon i-plus" aria-hidden="true"><use href="/icons.svg#plus"/></svg></button></form>
+              <ul class="items" id="items"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab hidden" id="tab-dates">
+          <div class="page-head"><h1>Our dates <svg class="icon i-love" aria-hidden="true"><use href="/icons.svg#love"/></svg></h1></div>
+          <div class="split dates">
+            <div class="card together">
+              <div class="anniversary">
+                <div class="big-num" id="sinceNum"></div>
+                <div id="sinceNote"></div>
+              </div>
+              <form id="sinceForm">
+                <label class="field" for="since">Together since</label>
+                <div class="row"><input id="since" type="date" required /><button class="btn small" id="sinceBtn">Save</button></div>
+              </form>
+            </div>
+            <div class="card">
+              <h2>Countdowns</h2>
+              <ul class="items" id="countdowns"></ul>
+              <form id="countdownForm">
+                <label class="field">New countdown<input id="cdTitle" placeholder="Our next trip" maxlength="60" required /></label>
+                <div class="row"><input id="cdDate" type="date" aria-label="Countdown date" required /><button class="btn small" id="cdBtn"><svg class="icon i-plus" aria-hidden="true"><use href="/icons.svg#plus"/></svg> Add</button></div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab hidden" id="tab-settings">
+          <div class="page-head"><h1>Settings</h1></div>
+          <div class="split preferences">
+            <div class="stack">
+              <div class="card">
+                <h2><svg class="icon i-user" aria-hidden="true"><use href="/icons.svg#user"/></svg> <span class="me-name"></span></h2>
+                <p id="theirWidgetLine" class="meta"></p>
+                <label class="field">Appearance<select id="appearance"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+              </div>
+              <div class="card">
+                <h2><svg class="icon i-bell" aria-hidden="true"><use href="/icons.svg#bell"/></svg> Notifications</h2>
+                <p class="meta" id="pushHelp"></p>
+                <div class="row">
+                  <button class="btn small" id="pushOnBtn">Turn on notifications</button>
+                  <button class="btn small ghost hidden" id="pushTestBtn">Send a test</button>
+                  <button class="btn small ghost hidden" id="pushOffBtn">Turn off here</button>
+                </div>
+                <div class="row quiet"><b>Quiet hours</b><input aria-label="Start quiet hours" id="quietFrom" type="time" /><span class="meta">to</span><input aria-label="End quiet hours" id="quietTo" type="time" /><button class="btn small ghost" id="quietBtn">Save</button></div>
+                <p class="meta">Pop-ups only. Your widget and LEO update either way. To send without a pop-up, turn off Notify before you send.</p>
+              </div>
+
+              <div class="card">
+                <details class="fold flat">
+                  <summary><svg class="icon i-spark" aria-hidden="true"><use href="/icons.svg#spark"/></svg> Claude &amp; ChatGPT</summary>
+                  <p class="meta">Make your private AI link once. Anyone who has it can post as you, so keep it to yourself.</p>
+                  <div class="row"><button class="btn ghost small" id="connectorBtn">Make my AI link</button></div>
+                  <div id="connectorOut" class="hidden">
+                    <p><b>Claude</b>: Settings, Connectors, <b>Add custom connector</b>, paste this link:</p>
+                    <div class="row"><input aria-label="Private connector URL" id="connectorUrl" readonly /><button class="btn small" data-copy="connectorUrl">Copy</button></div>
+                    <p><b>ChatGPT</b>: add it as a custom app or connector with the same link, where your plan allows it. Or make a custom GPT: under Actions, import <code id="openapiUrl"></code>, set Authentication to API key (Bearer) and paste this key:</p>
+                    <div class="row"><input aria-label="Private connector key" id="connectorKey" readonly /><button class="btn small" data-copy="connectorKey">Copy</button></div>
+                    <p class="meta">Then try: "Send my partner a good-morning note on LEO at 7am tomorrow."</p>
+                  </div>
+                  <div class="row"><button class="btn small ghost danger" id="revokeBtn">Turn off all my widget scripts and AI links</button></div>
+                </details>
+              </div>
+
+              <div class="card">
+                <details class="fold flat">
+                  <summary><svg class="icon i-lock" aria-hidden="true"><use href="/icons.svg#lock"/></svg> Account</summary>
+                  <div class="stack">
+                    <input aria-label="Current passcode" id="curPass" type="password" placeholder="Current passcode" autocomplete="current-password" />
+                    <input aria-label="New passcode" id="newPass" type="password" placeholder="New passcode (6+ characters)" autocomplete="new-password" />
+                  </div>
+                  <div class="row"><button class="btn small ghost" id="passBtn">Change passcode</button><button class="btn small ghost" id="signOutBtn">Sign out</button></div>
+                </details>
+              </div>
+            </div>
+            <div class="card">
+              <h2><svg class="icon i-phone" aria-hidden="true"><use href="/icons.svg#phone"/></svg> Your widget</h2>
+              <ul class="status" id="widgetStatus"></ul>
+              <label class="field">When I tap it
+                <select id="tapSelect">
+                  <option value="site">Open LEO in Safari</option>
+                  <option value="refresh">Refresh the widget</option>
+                  <option value="app">Try the Home Screen app</option>
+                </select>
+              </label>
+              <p class="meta">Apple opens Scriptable first on every widget tap, so you'll see it flash. For the full app in one tap, keep the LEO icon next to your widget.</p>
+              <div class="label">Colors</div>
+              <div class="swatches" id="swatches"></div>
+
+              <details class="fold">
+                <summary>Put the widget on your iPhone</summary>
+                <ol>
+                  <li>Install the free <b>Scriptable</b> app from the App Store.</li>
+                  <li>Tap <b>Make my widget script</b> below, then <b>Copy</b>.</li>
+                  <li>In Scriptable, tap <b>+</b>, paste, and name it <b>LEO</b>. (Already have one? Open it, select all, paste over it.)</li>
+                  <li>Long-press the Home Screen, tap <b>Edit</b>, <b>Add Widget</b>, <b>Scriptable</b>, pick a size, then tap the widget and choose <b>LEO</b>.</li>
+                </ol>
+                <p class="meta"><b>Lock Screen:</b> hold the Lock Screen, tap <b>Customize</b>, <b>Lock Screen</b>, tap the row under the clock, choose <b>Scriptable</b>, then tap it and pick <b>LEO</b>.</p>
+                <p class="meta">You paste this once. After that the widget gets every LEO update by itself.</p>
+                <div class="row"><button class="btn ghost small" id="widgetBtn">Make my widget script</button><button class="btn small hidden" id="copyWidgetBtn">Copy</button></div>
+                <textarea aria-label="Private widget script" id="widgetScript" class="hidden code-box" readonly></textarea>
+                <p class="meta">To use LEO like an app: open this site in Safari, tap Share, then <b>Add to Home Screen</b>.</p>
+              </details>
+
+              <details class="fold">
+                <summary>Make it update faster</summary>
+                <p class="meta">iPhone decides when widgets refresh, at most every 5 minutes or so. LEO asks for the soonest useful time: every 5 minutes right after a note or while your partner has LEO open, the minute a scheduled note comes out, every 20 minutes otherwise, and rarely in your quiet hours. To see a note sooner:</p>
+                <ul class="tips">
+                  <li><b>↻ button.</b> Medium and large widgets show ↻ with the last update time (Scriptable 1.8 or later). Tap it to update on the spot.</li>
+                  <li><b>Tap to refresh.</b> Set "When I tap it" above to Refresh the widget.</li>
+                  <li><b>Automatic (iOS 27).</b> In Shortcuts, tap Automation, +, Notification, pick LEO and Run Immediately. Add Scriptable's <b>Refresh All Widgets</b> action. If LEO or that action isn't in the list, your iPhone can't do this one.</li>
+                </ul>
+              </details>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </div>
+    <p id="msg" role="status"></p>
+    <dialog id="listDialog" aria-labelledby="newListTitle">
+      <form class="stack" id="listForm">
+        <div class="between"><h2 id="newListTitle">New list</h2><button class="icon-btn" type="button" aria-label="Close" data-close><svg class="icon i-close" aria-hidden="true"><use href="/icons.svg#close"/></svg></button></div>
+        <label class="field">Name<input id="newListName" placeholder="Films to watch" required maxlength="30" autofocus /></label>
+        <div class="meta">Add the first item to share this list.</div>
+        <button class="btn" type="submit">Create list <svg class="icon i-arrow" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+      </form>
+    </dialog>
+    <dialog id="viewer" aria-label="Full image">
+      <button class="icon-btn" aria-label="Close" data-close><svg class="icon i-close" aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
+      <img id="fullImage" alt="" />
+    </dialog>
+  </main>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
